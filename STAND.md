@@ -1,6 +1,18 @@
 # Ideen-Zentrale – Stand
 
-**Version:** 1.3.0 (sichtbar oben in der App)
+**Version:** 2.0.0 (sichtbar oben in der App)
+
+## Stand 05.12.2026 (v2.0.0, lokal fertig, Push wartet auf Freigabe)
+- Neues Design im Maggie-Stil: dunkles Glas, treibende Lichter, schwebende Leiste (Ideen · Heute · Diktier-Knopf · Projekte · Mehr), SVG-Icons, Animationen, reduced-motion beachtet.
+- Großer Diktier-Knopf öffnet Blatt und startet Diktat sofort. Projekt als Chips (Automatisch/…/Neu).
+- Wischen: rechts = erledigt (PUT erledigt), links = löschen; „Rückgängig“ 5 s, Cloud-Löschen erst danach.
+- Haptik: navigator.vibrate (Android), Schalter-Trick (iOS 18 Safari).
+- Filter: Projekt-Chips, Offen/Erledigt/Alle, Suche. Leere Zustände mit Knopf.
+- Auto-Sync beim Start, beim Zurückkehren und bei Netz; Statuspunkt oben rechts (Tippen = Sync).
+- Icons (icon.svg + PNG 180/192/512), SW-Cache 2.0.0, Seite network-first, Worker-API nie gecacht.
+- Mac: Seitenleiste mit Projekten ab 900 px; Tasten N, ⌘Enter, Esc, /.
+- Backups v1.7.0: index.html.bak-170, sw.js.bak-170, manifest.webmanifest.bak-170 (nicht pushen).
+- Getestet lokal (375 px + 1280 px, Schein-Cloud): Sync, Erledigt, Löschen+Rückgängig, Speichern, Wischen. Keine Konsolenfehler.
 
 ## 1.3.0
 - Optik überarbeitet: Projekt-Kacheln im Raster, Layout passt auf Mobil-Bildschirme
@@ -43,3 +55,9 @@
 - Claude-Connector geprüft: verbunden.
 ### Offen
 - Optional: Claude-API-Zuordnung (Haiku), braucht API-Guthaben.
+
+## Stand 27.11.2026 abends (v1.7.0, Worker 1.4.0)
+- „Chat starten“ (Mac): Link `claude://code/new?folder=…&q=…` öffnet neue Code-Sitzung im Projektordner mit Startsatz + Notizen.
+- Mac-Layout (Seitenleiste ab 900 px Breite).
+- Projekte Claude → App: MCP-Werkzeug `projekt_anlegen`; Mac-Skript meldet Ordner mit CLAUDE.md/STAND.md an `/projekte`; App übernimmt sie beim Synchronisieren.
+- Seitenfenster in der Claude-App: Mod `~/.claude/dev-mods/b3532eb6-…/ideen-zentrale`, Befehl `/ideen` (natives Fenster, keine eingebettete Webseite möglich).

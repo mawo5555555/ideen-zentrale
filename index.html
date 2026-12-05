@@ -4,166 +4,450 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ideen">
-<meta name="theme-color" content="#1c1c1e">
+<meta name="theme-color" content="#07090c">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Ideen-Zentrale</title>
 <style>
-  :root { color-scheme: dark; --bg:#1c1c1e; --card:#2c2c2e; --txt:#f2f2f7; --mut:#8e8e93; --acc:#0a84ff; --rec:#ff453a; }
-  * { box-sizing: border-box; min-width:0; }
-  html, body { overflow-x:hidden; max-width:100%; }
-  body { margin:0; -webkit-font-smoothing:antialiased; font-family:-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--txt); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-  header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; }
-  h1 { font-size:20px; margin:0; }
-  .ver { font-size:11px; color:var(--mut); }
-  main { padding:0 16px 40px; max-width:640px; margin:0 auto; }
-  .card { background:var(--card); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.25); }
-  h1 { font-weight:700; letter-spacing:-.3px; }
-  button { transition:transform .08s, opacity .15s; }
-  button:active { transform:scale(.98); opacity:.85; }
-  #rec { background:linear-gradient(135deg,#0a84ff,#5e5ce6); }
-  #rec.rec { background:linear-gradient(135deg,#ff453a,#ff9f0a); }
-  .row > * { flex:1 1 0; }
-  textarea, select, input { width:100%; background:#1c1c1e; color:var(--txt); border:1px solid #3a3a3c; border-radius:10px; padding:10px; font-size:16px; font-family:inherit; }
-  textarea { min-height:110px; resize:vertical; }
-  .row { display:flex; gap:8px; margin-top:10px; }
-  button { flex:1; border:0; border-radius:12px; padding:14px; font-size:16px; font-weight:600; background:var(--acc); color:#fff; }
-  button.sec { background:#3a3a3c; }
-  button.rec { background:var(--rec); }
-  button.big { font-size:18px; padding:18px; }
-  .hint { font-size:13px; color:var(--mut); margin-top:8px; min-height:18px; }
-  .item { border-top:1px solid #3a3a3c; padding:10px 0; }
-  .item:first-child { border-top:0; }
-  .meta { font-size:12px; color:var(--mut); }
-  .tag { display:inline-block; background:#3a3a3c; border-radius:8px; padding:2px 8px; font-size:12px; margin-right:4px; }
-  .filter { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
-  .filter button { background:#2c2c2e; color:#f2f2f7; font-size:14px; font-weight:500; padding:12px 10px; border-radius:12px; min-width:0; min-height:52px; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.2; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-  .filter button.on { background:var(--acc); color:#fff; }
-  .filter button.all { grid-column:1 / -1; }
-  .pdet { background:#1c1c1e; border-radius:12px; padding:12px; margin-bottom:12px; font-size:14px; }
-  .pdet code { color:#ffd60a; word-break:break-word; }
-  .pdet .row button { font-size:14px; padding:10px; }
-  .filter button.on { background:var(--acc); }
-  details { font-size:13px; color:var(--mut); }
-  pre { white-space:pre-wrap; font-size:12px; color:#c7c7cc; max-height:200px; overflow:auto; }
-  .item .row button { padding:6px; }
-  button.chat { background:linear-gradient(135deg,#bf5af2,#5e5ce6); }
-  .side-h { display:none; }
-  /* ---- Mac / breite Fenster: Seitenleiste, kompakte Bedienelemente ---- */
-  @media (min-width: 900px) {
-    body { font-size:13px; }
-    header { padding:10px 20px; border-bottom:1px solid #2c2c2e; }
-    h1 { font-size:15px; }
-    main { max-width:none; padding:16px 20px 30px; display:grid; gap:14px; align-items:start;
-      grid-template-columns: 210px minmax(0,1fr) 330px;
-      grid-template-areas: "proj list cap" "proj list ask" "proj list offen" "proj list cloud" "proj list misc"; }
-    .card { margin:0; border-radius:12px; padding:14px; box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 4px 14px rgba(0,0,0,.2); }
-    #projCard { grid-area:proj; position:sticky; top:16px; background:#232325; padding:10px 8px; max-height:calc(100vh - 80px); overflow:auto; }
-    #listCard { grid-area:list; grid-row:1 / span 5; }
-    #capCard { grid-area:cap; } #askCard { grid-area:ask; } #offenCard { grid-area:offen; } #cloudCard { grid-area:cloud; } #miscCard { grid-area:misc; }
-    .side-h { display:block; font-size:11px; font-weight:600; color:var(--mut); text-transform:uppercase; letter-spacing:.5px; padding:4px 10px 8px; }
-    .filter { grid-template-columns:1fr; gap:2px; margin:0; }
-    .filter button, .filter button.all { grid-column:auto; display:block; background:transparent; color:var(--txt); text-align:left; font-size:13px; min-height:0; padding:6px 10px; border-radius:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-line-clamp:unset; }
-    .filter button:hover { background:#2f2f32; }
-    .filter button.on { background:var(--acc); color:#fff; }
-    button { font-size:13px; padding:7px 12px; border-radius:7px; font-weight:500; cursor:pointer; }
-    button.big { font-size:14px; padding:9px 12px; }
-    button:hover { filter:brightness(1.12); }
-    .row { gap:6px; margin-top:8px; }
-    textarea, select, input { font-size:13px; padding:7px 9px; border-radius:7px; }
-    textarea { min-height:90px; }
-    .item { padding:12px 2px; }
-    .item > div:first-child { font-size:14px; line-height:1.45; }
-    .item .row { justify-content:flex-start; }
-    .item .row > * { flex:0 0 auto; }
-    .item .row button { padding:4px 10px; font-size:12px; }
-    .pdet { font-size:13px; }
-  }
+/* Ideen-Zentrale · Optik im Maggie-Stil: dunkles Glas, schwebende Leiste, flüssige Animationen. Läuft offline. */
+:root{
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --bg:#07090c;--txt:#f2f3f5;--dim:#8a909b;--dim2:#5c626c;--linie:#ffffff14;
+  --gruen:#3ddc84;--gelb:#ffc542;--rot:#ff5a5a;--blau:#4fb3ff;--akzent:#ff7a2f;--lila:#a78bfa;
+  --glas:rgba(255,255,255,.07);--glasrand:rgba(255,255,255,.13);
+  --oben:env(safe-area-inset-top,0px);--unten:env(safe-area-inset-bottom,0px);
+  --leiste:66px;--feder:cubic-bezier(.3,1.4,.5,1);--weich:cubic-bezier(.2,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--ui);overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+input,textarea{font:inherit;color:var(--txt)}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+
+/* ---------- Himmel (langsam treibende Lichter) ---------- */
+#himmel{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 120% 70% at 50% 110%,#0f2236 0%,transparent 60%),linear-gradient(175deg,#05070b 0%,#080d16 60%,#0a1422 100%)}
+#himmel i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.38;mix-blend-mode:screen;animation:treiben 26s ease-in-out infinite alternate}
+#himmel i:nth-child(1){width:55vmax;height:55vmax;left:-18vmax;top:-20vmax;background:radial-gradient(circle,#ff7a2f88,transparent 65%)}
+#himmel i:nth-child(2){width:50vmax;height:50vmax;right:-20vmax;top:10vh;background:radial-gradient(circle,#4f7dff77,transparent 65%);animation-duration:32s;animation-delay:-8s}
+#himmel i:nth-child(3){width:45vmax;height:45vmax;left:10vw;bottom:-25vmax;background:radial-gradient(circle,#a78bfa66,transparent 65%);animation-duration:38s;animation-delay:-15s}
+@keyframes treiben{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6vw,4vh) scale(1.12)}100%{transform:translate(-4vw,8vh) scale(.95)}}
+
+/* ---------- Rahmen ---------- */
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column}
+#kopf{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(var(--oben) + 12px) 18px 8px}
+.marke{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#ff9a4d,#ff5f2f);box-shadow:0 4px 16px #ff7a2f55,inset 0 1px 0 #ffffff55}
+.logo .i{width:18px;height:18px;color:#fff;stroke-width:2}
+.marke b{font-size:13px;letter-spacing:.22em;color:#b9bec7;font-weight:600}
+.version{font-size:10px;font-weight:600;border-radius:20px;padding:3px 9px;background:#ffffff14;color:#aab0ba;border:1px solid #ffffff1a;white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);background:#ffffff0d;border:1px solid #ffffff14;border-radius:20px;padding:6px 12px;min-height:32px;transition:transform .2s var(--feder)}
+.status:active{transform:scale(.92)}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--dim2)}
+.status.ok i{background:var(--gruen);box-shadow:0 0 8px var(--gruen)}
+.status.warte i{background:var(--gelb);box-shadow:0 0 8px var(--gelb);animation:puls 1s infinite}
+.status.fehler i{background:var(--rot);box-shadow:0 0 8px var(--rot)}
+.status .i{width:14px;height:14px}
+.status.warte .i{animation:drehen 1s linear infinite}
+@keyframes puls{50%{opacity:.3}}
+@keyframes drehen{to{transform:rotate(360deg)}}
+#seiten{position:relative;flex:1;min-height:0}
+.seite{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:4px 16px calc(var(--leiste) + var(--unten) + 40px);display:none}
+.seite.an{display:block}
+.seite.neu{animation:seiteRein .45s var(--weich)}
+@keyframes seiteRein{from{opacity:0;transform:translateY(10px)}}
+.innen{max-width:760px;margin:0 auto}
+.kopfzeile{display:flex;align-items:baseline;gap:10px;margin:8px 2px 14px}
+.kopfzeile h2{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.kopfzeile .zahl{font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
+.stapel>*{animation:auftauchen .5s var(--weich) both;animation-delay:calc(min(var(--i,0),14) * 30ms)}
+@keyframes auftauchen{from{opacity:0;transform:translateY(16px) scale(.97)}}
+
+/* ---------- Leiste unten ---------- */
+#leiste{position:absolute;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(var(--unten) + 12px);display:flex;align-items:center;gap:2px;padding:6px;border-radius:26px;background:rgba(20,23,29,.72);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid #ffffff17;box-shadow:0 10px 40px #0009}
+#leiste .tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:50px;justify-content:center;padding:6px 8px 5px;border-radius:20px;font-size:10.5px;color:#8b919b;transition:color .25s}
+#leiste .tab .i{transition:transform .35s var(--feder)}
+#leiste .tab.an{color:#fff}
+#leiste .tab.an .i{transform:translateY(-1px) scale(1.1)}
+#leiste .tab:active .i{transform:scale(.82)}
+#leiste .zeiger{position:absolute;top:6px;bottom:6px;border-radius:20px;background:#ffffff1c;transition:left .45s cubic-bezier(.3,1.3,.4,1),width .45s cubic-bezier(.3,1.3,.4,1);pointer-events:none}
+#leiste .badge{position:absolute;top:3px;right:12px;min-width:17px;height:17px;border-radius:9px;background:var(--akzent);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;transform:scale(0);transition:transform .35s var(--feder)}
+#leiste .badge.da{transform:scale(1)}
+/* Großer Diktier-Knopf in der Mitte */
+#fab{position:relative;z-index:2;width:64px;height:64px;margin:-26px 6px 0;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#ffa25a,#ff6a2f 55%,#f0442f);box-shadow:0 10px 28px #ff6a2f66,0 0 0 5px rgba(20,23,29,.9),inset 0 1px 0 #ffffff66;transition:transform .3s var(--feder),box-shadow .3s}
+#fab .i{width:28px;height:28px;stroke-width:2}
+#fab:active{transform:scale(.88)}
+#fab::before,#fab::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #ff7a2f;opacity:0;pointer-events:none}
+#fab.hoert{background:linear-gradient(140deg,#ff6b6b,#e5303f);box-shadow:0 10px 30px #ff3b4a88,0 0 0 5px rgba(20,23,29,.9)}
+#fab.hoert::before,#fab.hoert::after{animation:wellen 1.6s ease-out infinite;border-color:#ff5a5a}
+#fab.hoert::after{animation-delay:.8s}
+@keyframes wellen{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+
+/* ---------- Bausteine ---------- */
+.glas{background:var(--glas);border:1px solid var(--glasrand);border-radius:22px;box-shadow:inset 0 1px 0 #ffffff12;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.karte{padding:16px 18px;margin-bottom:14px}
+.karte h3{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:12px}
+.karte h3 .i{width:16px;height:16px}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 16px;border-radius:15px;background:#ffffff12;border:1px solid #ffffff1c;font-size:15px;font-weight:550;color:#fff;transition:transform .2s var(--feder),background .2s,filter .2s;text-decoration:none;white-space:nowrap}
+.knopf .i{width:19px;height:19px}
+.knopf:active{transform:scale(.95)}
+.knopf.haupt{background:linear-gradient(135deg,#ff9a4d,#ff6a2f);border-color:#ff8a45;box-shadow:0 6px 20px #ff6a2f44}
+.knopf.chat{background:linear-gradient(135deg,#a78bfa,#6d5df6);border-color:#9a83ff}
+.knopf.gefahr{color:#ff8080}
+.knopf:disabled{opacity:.4}
+.reihe{display:flex;flex-wrap:wrap;gap:8px}
+.reihe>.knopf{flex:1 1 auto}
+.feld{width:100%;background:#ffffff0c;border:1px solid #ffffff1c;border-radius:14px;padding:13px 14px;font-size:16px;outline:none;transition:border-color .2s,background .2s}
+.feld:focus{border-color:#ff8a4588;background:#ffffff12}
+.hinweis{font-size:13px;color:var(--dim);margin-top:10px;min-height:18px;line-height:1.4}
+@media (hover:hover){.knopf:hover{filter:brightness(1.15)}}
+
+/* Suche + Chips + Segment */
+.suche{display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:16px;margin-bottom:12px}
+.suche .i{color:var(--dim);width:18px;height:18px}
+.suche input{flex:1;background:none;border:0;outline:none;font-size:16px;padding:13px 0}
+.suche button{color:var(--dim);display:grid;place-items:center;width:32px;height:32px}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px 12px;padding:2px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:20px;background:#ffffff0d;border:1px solid #ffffff17;font-size:14px;color:#cfd3da;white-space:nowrap;transition:background .25s,color .25s,transform .25s var(--feder),border-color .25s}
+.chip:active{transform:scale(.93)}
+.chip .n{font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:#ffffff18;padding:0 6px;font-variant-numeric:tabular-nums}
+.chip.an{background:#fff;color:#111;border-color:#fff}
+.chip.an .n{background:#0000001a}
+.chip.leer{color:#7c828c}
+.segment{position:relative;display:flex;padding:4px;border-radius:14px;background:#ffffff0b;border:1px solid #ffffff12;margin-bottom:14px}
+.segment button{position:relative;z-index:1;flex:1;min-height:38px;font-size:14px;font-weight:550;color:#9aa0aa;border-radius:10px;transition:color .25s}
+.segment button.an{color:#fff}
+.segment .zeiger{position:absolute;top:4px;bottom:4px;border-radius:10px;background:#ffffff1f;box-shadow:0 2px 8px #0004;transition:left .4s cubic-bezier(.3,1.3,.4,1),width .4s cubic-bezier(.3,1.3,.4,1)}
+
+/* ---------- Ideen-Karten (wischbar) ---------- */
+.idee{position:relative;margin-bottom:10px;border-radius:20px;transition:height .32s var(--weich),margin .32s var(--weich),opacity .32s}
+.idee .hinten{position:absolute;inset:0;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:14px;font-weight:600;overflow:hidden;opacity:0;transition:opacity .15s}
+.idee.rechts .hinten,.idee.links .hinten{opacity:1}
+.idee .hinten span{display:flex;align-items:center;gap:8px;transition:transform .3s var(--feder)}
+.idee.rechts .hinten{background:linear-gradient(90deg,#1f8f55,#1f8f5533);color:#d6ffe8}
+.idee.links .hinten{background:linear-gradient(270deg,#b83a3a,#b83a3a33);color:#ffe0e0}
+.idee.rechts .h-r,.idee.links .h-l{visibility:hidden}
+.idee.scharf .hinten span{transform:scale(1.18)}
+.idee.scharf.rechts .hinten{background:linear-gradient(90deg,#26b46a,#26b46a66)}
+.idee.scharf.links .hinten{background:linear-gradient(270deg,#e04848,#e0484866)}
+.vorn{position:relative;padding:14px 14px 14px 10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .4s var(--feder),background .25s;cursor:pointer}
+.idee .zeile{display:flex;gap:10px;align-items:flex-start}
+.haken{flex:none;width:44px;height:44px;margin:-6px 0 -6px -2px;display:grid;place-items:center;border-radius:50%}
+.haken span{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff40;display:grid;place-items:center;transition:background .3s,border-color .3s,transform .35s var(--feder)}
+.haken .i{width:15px;height:15px;stroke-width:3;color:#fff;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .4s ease .05s}
+.haken:active span{transform:scale(.8)}
+.erledigt .haken span{background:var(--gruen);border-color:var(--gruen)}
+.erledigt .haken .i{stroke-dashoffset:0}
+.idee .txt{font-size:16px;line-height:1.42;word-wrap:break-word;white-space:pre-wrap;transition:color .3s}
+.erledigt .txt{color:#8a909b;text-decoration:line-through;text-decoration-color:#ffffff40}
+.idee .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:7px;font-size:12px;color:var(--dim)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:10px;background:#ffffff10;color:#c4c9d1;font-size:12px}
+.tag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--pf,#ff7a2f)}
+.meta .wolke{width:14px;height:14px;opacity:.7}
+.klappe{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--weich)}
+.klappe>div{overflow:hidden}
+.idee.offen .klappe{grid-template-rows:1fr}
+.klappe .reihe{padding:12px 0 2px 44px}
+.klappe .knopf{min-height:44px;font-size:14px;padding:9px 13px;flex:1 1 0}
+.idee.offen .vorn{background:#ffffff0a}
+@media (hover:hover){.vorn:hover{background:#ffffff0b}}
+.idee.weg{opacity:0;margin-bottom:0!important}
+
+/* Leere Zustände */
+.leerzustand{text-align:center;padding:42px 20px 20px;color:var(--dim)}
+.leerzustand .bild{width:110px;height:110px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ff7a2f33,transparent 70%);animation:schweben 4s ease-in-out infinite}
+.leerzustand .bild .i{width:54px;height:54px;color:#ffb27a;stroke-width:1.4}
+.leerzustand b{display:block;color:var(--txt);font-size:19px;margin-bottom:6px}
+.leerzustand p{font-size:14px;line-height:1.5;max-width:300px;margin:0 auto 18px}
+@keyframes schweben{50%{transform:translateY(-8px)}}
+
+/* Projekt-Detail oben in der Liste */
+.pdet{padding:16px 18px;margin-bottom:14px;animation:auftauchen .45s var(--weich)}
+.pdet .titel{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:650;margin-bottom:4px}
+.pdet .titel .punkt{width:11px;height:11px;border-radius:50%;background:var(--pf);box-shadow:0 0 12px var(--pf)}
+.pdet code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#ffd27a;word-break:break-word}
+.pdet .starter{margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#0000002e;font-size:13px;line-height:1.45;color:#d9dce1}
+
+/* Projekte-Raster */
+.raster{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+.ptile{position:relative;text-align:left;padding:16px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:transform .25s var(--feder),background .3s}
+.ptile:active{transform:scale(.95)}
+.ptile::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--pf),transparent 70%);opacity:.28}
+.ptile .name{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;hyphens:auto;position:relative;z-index:1}
+.ptile .wert{font-size:30px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.ptile .wert small{font-size:12px;color:var(--dim);margin-left:4px;font-weight:500}
+.ptile .ordner{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:4px;position:relative;z-index:1}
+.ptile .ordner .i{width:12px;height:12px}
+
+/* Heute */
+.held{padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+.held::before{content:'';position:absolute;left:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ffb34a55,transparent 70%);animation:schweben 6s ease-in-out infinite}
+.held .gross{position:relative;font-size:22px;font-weight:650;line-height:1.25;letter-spacing:-.01em;margin:6px 0 8px}
+.held .klein{position:relative;font-size:14px;color:#c9cdd4;line-height:1.45;margin-bottom:16px}
+.held .reihe{position:relative}
+.antwort{white-space:pre-wrap;font-size:14px;line-height:1.5;color:#e4e6ea;margin-top:12px}
+.offen-grp{border-top:1px solid #ffffff12}
+.offen-grp:first-of-type{border-top:0}
+.offen-grp summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-weight:600;font-size:15px;cursor:pointer}
+.offen-grp summary::-webkit-details-marker{display:none}
+.offen-grp summary .i{width:16px;height:16px;color:var(--dim);transition:transform .3s var(--feder)}
+.offen-grp[open] summary .i{transform:rotate(90deg)}
+.offen-grp ul{margin:0 0 12px 18px;font-size:14px;line-height:1.5;color:#cfd3da}
+.offen-grp li{margin-bottom:5px}
+
+/* Mehr */
+.mehr details summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;cursor:pointer}
+.mehr details summary::-webkit-details-marker{display:none}
+.mehr details summary .pf{margin-left:auto;width:16px;height:16px;color:var(--dim);transition:transform .3s var(--feder)}
+.mehr details[open] summary .pf{transform:rotate(90deg)}
+.anleitung{font-size:14px;line-height:1.55;color:#d5d8de;margin-top:8px}
+.anleitung b{color:#fff}
+pre#log{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#b8bdc6;max-height:260px;overflow:auto;margin-top:10px;padding:10px;background:#00000033;border-radius:12px}
+.feld+.feld{margin-top:8px}
+
+/* ---------- Blatt (Erfassen / Bearbeiten) ---------- */
+.blatt{position:fixed;z-index:60;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;animation:einblenden .25s}
+.blatt.zu{animation:ausblenden .25s forwards}
+.blatt .inhalt{width:100%;max-width:560px;max-height:calc(100% - var(--oben) - 20px);overflow-y:auto;background:rgba(22,25,31,.94);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);border-radius:28px 28px 0 0;padding:10px 18px calc(var(--unten) + 20px);border-top:1px solid #ffffff1f;box-shadow:0 -20px 60px #0008;animation:hoch .45s cubic-bezier(.2,1.15,.3,1);transition:transform .3s var(--weich)}
+.blatt.zu .inhalt{animation:runter .25s ease-in forwards}
+.griff{width:100%;height:24px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.griff::before{content:'';width:42px;height:5px;border-radius:3px;background:#ffffff38}
+.blatt h2{font-size:22px;font-weight:700;margin:2px 2px 14px;display:flex;align-items:center;justify-content:space-between}
+.blatt h2 button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;color:#c8ccd3}
+.blatt textarea{width:100%;min-height:130px;resize:none;background:#ffffff0a;border:1px solid #ffffff1a;border-radius:18px;padding:14px 16px;font-size:18px;line-height:1.45;outline:none;transition:border-color .25s,box-shadow .25s}
+.blatt textarea:focus{border-color:#ff8a4566}
+.blatt.hoert textarea{border-color:#ff5a5a77;box-shadow:0 0 0 4px #ff5a5a18}
+.diktat{display:flex;align-items:center;gap:14px;margin:14px 2px}
+#mic{position:relative;flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#ffa25a,#ff6a2f);box-shadow:0 8px 24px #ff6a2f55;transition:transform .3s var(--feder),background .3s}
+#mic .i{width:26px;height:26px;stroke-width:2}
+#mic:active{transform:scale(.88)}
+#mic:disabled{opacity:.35}
+.hoert #mic{background:linear-gradient(140deg,#ff6b6b,#e5303f);box-shadow:0 8px 26px #ff3b4a77}
+.welle{display:flex;align-items:center;gap:4px;height:34px}
+.welle i{width:4px;height:8px;border-radius:2px;background:#ffffff38;transition:background .3s}
+.hoert .welle i{background:#ff8080;animation:welle .9s ease-in-out infinite}
+.welle i:nth-child(2){animation-delay:.1s}.welle i:nth-child(3){animation-delay:.25s}.welle i:nth-child(4){animation-delay:.05s}.welle i:nth-child(5){animation-delay:.3s}.welle i:nth-child(6){animation-delay:.15s}.welle i:nth-child(7){animation-delay:.35s}
+@keyframes welle{50%{height:30px}}
+.diktat .txt2{font-size:14px;color:var(--dim);line-height:1.35}
+.blatt .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:16px 2px 8px}
+.blatt .chips{margin:0 -18px 4px;padding:2px 18px 4px;flex-wrap:nowrap}
+.blatt .chip.auto.an{background:linear-gradient(135deg,#ff9a4d,#ff6a2f);color:#fff;border-color:#ff8a45}
+.blatt .speichern{margin-top:16px;width:100%;min-height:56px;font-size:17px}
+@keyframes einblenden{from{opacity:0}}
+@keyframes ausblenden{to{opacity:0}}
+@keyframes hoch{from{transform:translateY(100%)}}
+@keyframes runter{to{transform:translateY(100%)}}
+
+/* ---------- Meldung (Toast) ---------- */
+#toast{position:fixed;z-index:70;left:50%;bottom:calc(var(--unten) + var(--leiste) + 34px);transform:translate(-50%,30px) scale(.96);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:18px;background:rgba(32,36,44,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid #ffffff1c;box-shadow:0 12px 40px #000a;font-size:14px;transition:transform .4s var(--feder),opacity .25s;overflow:hidden}
+#toast.da{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+#toast .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 0}
+#toast button{flex:none;min-height:38px;padding:0 14px;border-radius:12px;background:#ffffff16;color:#ffb27a;font-weight:650}
+#toast .lauf{position:absolute;left:0;bottom:0;height:2px;background:#ff7a2f;width:100%;transform-origin:left}
+#toast.da .lauf{animation:lauf var(--dauer,5s) linear forwards}
+@keyframes lauf{to{transform:scaleX(0)}}
+
+/* ---------- Breite Fenster (Mac) ---------- */
+@media (min-width:900px){
+  .seite{padding-left:28px;padding-right:28px}
+  .innen{max-width:1100px}
+  #s-ideen .innen{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 28px;align-items:start}
+  #s-ideen .kopfzeile,#s-ideen .suche{grid-column:1 / -1}
+  #s-ideen .chips{grid-column:1;grid-row:3;flex-direction:column;overflow:visible;margin:0;padding:0;gap:4px;position:sticky;top:0}
+  #s-ideen .chip{justify-content:space-between;border-radius:12px;min-height:38px;background:transparent;border-color:transparent}
+  #s-ideen .chip.an{background:#ffffff18;color:#fff;border-color:#ffffff22}
+  #s-ideen .chip:hover{background:#ffffff0d}
+  #s-ideen .spalte{grid-column:2;grid-row:3}
+  .suche{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+  #himmel i{animation:none}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Ideen-Zentrale</h1>
-  <span class="ver" id="ver"></span>
-</header>
-<main>
+<!-- SVG-Symbole -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-birne" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></symbol>
+  <symbol id="i-stopp" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5"/></symbol>
+  <symbol id="i-raster" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-mehr" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-haken" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-muell" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-stift" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></symbol>
+  <symbol id="i-kopie" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-lupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-wolke" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18H7z"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4.3L20 15M20 20v-5h-5"/></symbol>
+  <symbol id="i-ordner" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
+  <symbol id="i-pfeil" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-runter" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-hoch" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-buch" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5zM4 20a2 2 0 0 0 2 2h13v-4"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-frage" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></symbol>
+  <symbol id="i-senden" viewBox="0 0 24 24"><path d="M4 12l16-8-6 17-3-7-7-2z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
 
-  <div class="card" id="capCard">
-    <textarea id="text" placeholder="Idee eintippen oder mit dem Button unten diktieren …"></textarea>
-    <div class="row">
-      <select id="proj" style="flex:1"></select>
-      <input id="newproj" placeholder="neues Projekt" style="flex:1">
-    </div>
-    <div class="row">
-      <button id="rec" class="big">🎤 Diktieren</button>
-      <button id="save" class="sec big">Speichern</button>
-    </div>
-    <div class="hint" id="hint"></div>
-  </div>
+<div id="himmel"><i></i><i></i><i></i></div>
 
-  <div class="card" id="cloudCard">
-    <details>
-      <summary>Cloud-Verbindung</summary>
-      <input id="srvurl" placeholder="Worker-URL" style="margin-top:8px">
-      <input id="srvtoken" type="password" placeholder="Token" style="margin-top:8px">
-      <div class="row">
-        <button id="srvsave" class="sec">Verbinden</button>
-        <button id="sync" class="sec">Synchronisieren</button>
+<div id="app">
+  <header id="kopf">
+    <div class="marke">
+      <div class="logo"><svg class="i"><use href="#i-birne"/></svg></div>
+      <b>IDEEN</b>
+      <button class="version" id="ver" title="Logbuch und Einstellungen"></button>
+    </div>
+    <button class="status" id="status" title="Jetzt synchronisieren"><i></i><span id="statusTxt">Lokal</span><svg class="i"><use href="#i-sync"/></svg></button>
+  </header>
+
+  <div id="seiten">
+    <!-- Ideen -->
+    <section class="seite an" id="s-ideen">
+      <div class="innen">
+        <div class="kopfzeile"><h2>Ideen</h2><span class="zahl" id="zahl"></span></div>
+        <label class="suche glas"><svg class="i"><use href="#i-lupe"/></svg><input id="suche" type="search" placeholder="Suchen …" autocomplete="off"><button id="sucheX" hidden aria-label="Suche leeren"><svg class="i"><use href="#i-x"/></svg></button></label>
+        <div class="chips" id="chips"></div>
+        <div class="spalte">
+        <div class="segment" id="seg"><span class="zeiger"></span><button data-s="offen" class="an">Offen</button><button data-s="erledigt">Erledigt</button><button data-s="alle">Alle</button></div>
+        <div id="projdetail"></div>
+        <div id="list" class="stapel"></div>
+        </div>
       </div>
-      <div class="hint" id="srvstatus"></div>
-    </details>
+    </section>
+
+    <!-- Heute -->
+    <section class="seite" id="s-heute">
+      <div class="innen stapel">
+        <div class="kopfzeile"><h2>Heute</h2></div>
+        <div class="glas held">
+          <h3 style="position:relative;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffc58f;font-weight:600"><svg class="i" style="width:16px;height:16px"><use href="#i-sonne"/></svg>Empfehlung</h3>
+          <div class="gross" id="empfTitel"></div>
+          <div class="klein" id="empfText"></div>
+          <div class="reihe" id="empfKnoepfe"></div>
+        </div>
+        <div class="glas karte">
+          <h3><svg class="i"><use href="#i-frage"/></svg>Frag die Ideen</h3>
+          <div class="reihe" style="flex-wrap:nowrap">
+            <input class="feld" id="frage" placeholder="z. B. Was machen wir heute?" enterkeyhint="send">
+            <button class="knopf" id="ask" aria-label="Fragen" style="flex:none;width:52px;padding:0"><svg class="i"><use href="#i-senden"/></svg></button>
+          </div>
+          <div class="antwort" id="antwort"></div>
+        </div>
+        <div class="glas karte" id="offenCard" hidden>
+          <h3><svg class="i"><use href="#i-liste"/></svg>Offene Punkte aus den Projekten</h3>
+          <div class="hinweis" id="offenStand" style="margin:-6px 0 6px"></div>
+          <div id="offen"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projekte -->
+    <section class="seite" id="s-projekte">
+      <div class="innen">
+        <div class="kopfzeile"><h2>Projekte</h2><span class="zahl" id="pzahl"></span></div>
+        <div class="raster stapel" id="praster"></div>
+      </div>
+    </section>
+
+    <!-- Mehr -->
+    <section class="seite mehr" id="s-mehr">
+      <div class="innen stapel">
+        <div class="kopfzeile"><h2>Mehr</h2></div>
+        <div class="glas karte">
+          <h3><svg class="i"><use href="#i-wolke"/></svg>Cloud-Verbindung</h3>
+          <input class="feld" id="srvurl" placeholder="Worker-URL" autocomplete="off">
+          <input class="feld" id="srvtoken" type="password" placeholder="Token" autocomplete="off">
+          <div class="reihe" style="margin-top:10px">
+            <button class="knopf" id="srvsave"><svg class="i"><use href="#i-link"/></svg>Verbinden</button>
+            <button class="knopf haupt" id="sync"><svg class="i"><use href="#i-sync"/></svg>Synchronisieren</button>
+          </div>
+          <div class="hinweis" id="srvstatus"></div>
+        </div>
+        <div class="glas karte">
+          <h3><svg class="i"><use href="#i-ordner"/></svg>Daten</h3>
+          <div class="reihe">
+            <button class="knopf" id="exp"><svg class="i"><use href="#i-runter"/></svg>Export (JSON)</button>
+            <button class="knopf" id="imp"><svg class="i"><use href="#i-hoch"/></svg>Import</button>
+          </div>
+          <input type="file" id="impfile" accept="application/json" hidden>
+        </div>
+        <div class="glas karte">
+          <details><summary><svg class="i"><use href="#i-buch"/></svg>Anleitung<svg class="i pf"><use href="#i-pfeil"/></svg></summary>
+            <div class="anleitung">
+              <b>Idee erfassen</b><br>Den großen Knopf unten antippen und sprechen. Nochmal antippen = Stopp. Dann „Speichern“.<br><br>
+              <b>Erledigen und Löschen</b><br>Idee nach rechts wischen = erledigt. Nach links wischen = löschen. Unten erscheint „Rückgängig“. Der Kreis links hakt auch ab.<br><br>
+              <b>Mehr Knöpfe</b><br>Idee antippen: Bearbeiten, Chat starten, Löschen.<br><br>
+              <b>Projekte</b><br>Oben die Chips filtern nach Projekt. Unter „Projekte“ stehen alle mit Zahl der offenen Ideen. Antippen zeigt Ordner, Startsatz und Chat-Knöpfe.<br><br>
+              <b>Automatisch zuordnen</b><br>Ist beim Speichern „Automatisch“ gewählt, sucht die Cloud das Projekt. Passt keins, entsteht ein neues.<br><br>
+              <b>Heute</b><br>Empfehlung mit Knöpfen: Chat starten (Mac), Startsatz kopieren, Chat öffnen. Darunter: Fragen an die Ideen und offene Punkte der Projekte.<br><br>
+              <b>Chat starten (Mac)</b><br>Öffnet in der Claude-App eine neue Code-Sitzung im Projektordner, Startsatz und Notizen stehen schon drin.<br><br>
+              <b>Cloud</b><br>Einmal Worker-URL und Token eintragen, „Verbinden“. Danach gleicht die App beim Start und beim Zurückkehren selbst ab. Der Punkt oben rechts zeigt den Stand, Antippen gleicht sofort ab.<br><br>
+              <b>Tastatur (Mac)</b><br>N = neue Idee, ⌘ Enter = speichern, Esc = schließen, / = suchen.<br><br>
+              <b>Grenze</b><br>Ohne Cloud ordnet die App per Stichwort zu (KATALOG in index.html), keine KI.
+            </div>
+          </details>
+        </div>
+        <div class="glas karte">
+          <details id="logDet"><summary><svg class="i"><use href="#i-liste"/></svg>Logbuch<svg class="i pf"><use href="#i-pfeil"/></svg></summary>
+            <pre id="log"></pre>
+            <div class="reihe" style="margin-top:10px"><button class="knopf" id="logKopie"><svg class="i"><use href="#i-kopie"/></svg>Logbuch kopieren</button></div>
+          </details>
+        </div>
+        <div class="hinweis" style="text-align:center" id="fuss"></div>
+      </div>
+    </section>
   </div>
 
-  <div class="card" id="offenCard" style="display:none">
-    <b>Offene Punkte</b>
-    <div class="meta" id="offenStand"></div>
-    <div id="offen" style="margin-top:8px"></div>
-  </div>
-
-  <div class="card" id="askCard">
-    <div class="row">
-      <input id="frage" placeholder="Frag z. B.: Was machen wir heute?" style="flex:1">
-      <button id="ask" class="sec">Fragen</button>
-    </div>
-    <div class="hint" id="antwort" style="white-space:pre-wrap;color:#f2f2f7"></div>
-    <div class="row"><button id="heute" class="sec">Was heute?</button></div>
-  </div>
-
-  <nav class="card" id="projCard">
-    <div class="side-h">Projekte</div>
-    <div class="filter" id="filter"></div>
+  <nav id="leiste">
+    <span class="zeiger"></span>
+    <button class="tab an" data-seite="ideen"><svg class="i"><use href="#i-birne"/></svg>Ideen<span class="badge" id="badge"></span></button>
+    <button class="tab" data-seite="heute"><svg class="i"><use href="#i-sonne"/></svg>Heute</button>
+    <button id="fab" aria-label="Idee diktieren"><svg class="i"><use href="#i-mic"/></svg></button>
+    <button class="tab" data-seite="projekte"><svg class="i"><use href="#i-raster"/></svg>Projekte</button>
+    <button class="tab" data-seite="mehr"><svg class="i"><use href="#i-mehr"/></svg>Mehr</button>
   </nav>
+</div>
 
-  <div class="card" id="listCard">
-    <div id="projdetail"></div>
-    <div id="list"></div>
-  </div>
-
-  <div class="card" id="miscCard">
-    <div class="row">
-      <button id="exp" class="sec">Export (JSON)</button>
-      <button id="imp" class="sec">Import</button>
+<!-- Blatt: Idee erfassen / bearbeiten -->
+<div class="blatt" id="blatt" hidden>
+  <div class="inhalt" role="dialog" aria-modal="true" aria-labelledby="blattTitel">
+    <div class="griff" id="griff"></div>
+    <h2><span id="blattTitel">Neue Idee</span><button id="blattX" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></h2>
+    <textarea id="text" placeholder="Idee eintippen oder diktieren …"></textarea>
+    <div class="diktat">
+      <button id="mic" aria-label="Diktieren"><svg class="i"><use href="#i-mic"/></svg></button>
+      <div class="welle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="txt2" id="hint">Antippen und sprechen</div>
     </div>
-    <input type="file" id="impfile" accept="application/json" hidden>
-    <details style="margin-top:10px"><summary>Anleitung</summary>
-      <div style="font-size:14px;color:#f2f2f7;line-height:1.5;margin-top:8px">
-        <b>Ideen erfassen</b><br>🎤 Diktieren antippen, sprechen, Stopp. Dann Speichern.<br><br>
-        <b>Projekt</b><br>„Automatisch zuordnen“ wählt das Projekt. Passt keins, entsteht ein neues.<br><br>
-        <b>Was heute?</b><br>Empfehlung mit Knöpfen: Chat starten, Startsatz kopieren, Chat öffnen.<br><br><b>Chat starten (Mac)</b><br>Öffnet in der Claude-App eine neue Code-Sitzung im Projektordner, Startsatz und Notizen stehen schon drin. Nur noch Enter drücken.<br><br>
-        <b>Projekt-Kachel</b><br>Antippen zeigt Ordner und Startsatz. Chat-Link eintragen und speichern, dann öffnet „Chat öffnen“ direkt den Chat.<br><br>
-        <b>Neue Projekte</b><br>Der Mac meldet stündlich alle Projektordner (mit CLAUDE.md oder STAND.md). In Claude genügt „leg das Projekt in der Ideen-Zentrale an“. Beim Synchronisieren erscheinen sie hier.<br><br><b>Cloud</b><br>Einmal Worker-URL und Token unter „Cloud-Verbindung“ eintragen, „Verbinden“, dann „Synchronisieren“.<br><br>
-        <b>Export/Import</b><br>Export speichert alle Ideen als Datei, Import lädt sie wieder.<br><br>
-        <b>Grenze</b><br>Die Zuordnung ist Stichwortabgleich, keine KI. Stichwörter stehen in index.html (KATALOG).
-      </div>
-    </details>
-    <details style="margin-top:10px"><summary>Logbuch</summary><pre id="log"></pre></details>
+    <div class="lbl">Projekt</div>
+    <div class="chips" id="pwahl"></div>
+    <input class="feld" id="newproj" placeholder="Name des neuen Projekts" hidden>
+    <button class="knopf haupt speichern" id="save"><svg class="i"><use href="#i-haken"/></svg><span id="saveTxt">Speichern</span></button>
   </div>
-</main>
+</div>
+
+<div id="toast" role="status"><span class="t" id="toastTxt"></span><button id="toastBtn" hidden>Rückgängig</button><span class="lauf"></span></div>
 
 <script>
-const VERSION = "1.7.0";
+const VERSION = "2.0.0";
 const KEY = "ideen-zentrale-v1";
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+
 // Bekannte Projekte aus den offenen Chats, mit Schlüsselwörtern zur Auto-Zuordnung
 const KATALOG = {
   "Home Assistant": ["home assistant", "ha ", "automation", "lovelace", "dashboard", "esphome", "zigbee"],
@@ -213,6 +497,9 @@ function metaAnwenden(meta) {
   return neu;
 }
 const projInfo = p => PROJEKTE[p] || { ordner: "", starter: "Weiter mit " + p + "." };
+// Feste Farbe je Projekt (aus dem Namen berechnet)
+const projFarbe = p => { let h = 0; for (const c of String(p)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 85% 62%)`; };
+
 // ---- Direktstart einer Claude-Code-Sitzung (nur Mac-App von Claude) ----
 const BASIS = "/Users/matthiaswoltmann/Downloads/claude";
 const IST_MAC = /Macintosh/.test(navigator.userAgent) && !("ontouchend" in document);
@@ -226,20 +513,25 @@ function chatStarten(p, ideen) {
   location.href = "claude://code/new?folder=" + encodeURIComponent(ordner) + "&q=" + encodeURIComponent(q) + "&source=ideen-zentrale";
   log("Chat gestartet: " + p + " (" + (ideen ? ideen.length : 0) + " Notizen)");
 }
+function knopf(text, icon, cls, onclick) {
+  const b = document.createElement("button");
+  b.className = "knopf " + (cls || ""); b.innerHTML = (icon ? ic(icon) : "") + "<span>" + esc(text) + "</span>";
+  b.onclick = e => { e.stopPropagation(); hapt(); onclick(b, e); };
+  return b;
+}
 function chatKnopf(p, ideen, text = "Chat starten") {
-  const b = document.createElement("button"); b.textContent = text; b.className = "chat";
-  if (!IST_MAC) b.style.display = "none";
-  b.onclick = () => chatStarten(p, ideen);
+  const b = knopf(text, "chat", "chat", () => chatStarten(p, ideen));
+  if (!IST_MAC) b.hidden = true;
   return b;
 }
 const links = () => JSON.parse(localStorage.getItem(KEY + "-links") || "{}");
+const offeneVon = p => state.ideen.filter(i => i.projekt === p && !i.erledigt);
 
 let state = JSON.parse(localStorage.getItem(KEY) || '{"ideen":[],"projekte":["Allgemein"]}');
 Object.keys(KATALOG).forEach(p => { if (!state.projekte.includes(p)) state.projekte.push(p); });
 metaAnwenden(JSON.parse(localStorage.getItem(KEY + "-meta") || "{}"));
 
 // Zuordnung: Projekt mit den meisten Treffern, sonst neues Projekt aus den Wörtern der Idee
-// Treffer = Summe der Länge der getroffenen Stichwörter. Ganze Wörter zählen; Wortteile nur bei langen Stichwörtern (z. B. Komposita)
 function trefferPunkte(text, words) {
   const low = text.toLowerCase();
   const tokens = low.split(/[^a-zäöüß0-9]+/).filter(Boolean);
@@ -263,15 +555,18 @@ function klassifiziere(text) {
 }
 
 // Antworten lokal aus den gespeicherten Ideen (kein Internet nötig)
+let letzteEmpf = null, empfAeltest = null, empfAnzahl = 0;
 function empfehlung() {
   const offen = state.ideen.filter(i => !i.erledigt);
+  letzteEmpf = null;
   if (!offen.length) return "Keine offenen Ideen. Heute Zeit für etwas Neues.";
   const nach = {};
   offen.forEach(i => { (nach[i.projekt] = nach[i.projekt] || []).push(i); });
   const ranking = Object.entries(nach).sort((a, b) => b[1].length - a[1].length || a[1][0].zeit.localeCompare(b[1][0].zeit));
   const [p, liste] = ranking[0];
-  letzteEmpf = p;
+  letzteEmpf = p; empfAnzahl = liste.length;
   const aeltest = liste.sort((a, b) => a.zeit.localeCompare(b.zeit))[0];
+  empfAeltest = aeltest;
   return `Empfehlung heute: ${p} (${liste.length} offene Idee${liste.length > 1 ? "n" : ""}). Älteste: „${aeltest.text.slice(0, 80)}“`;
 }
 function beantworte(frage) {
@@ -281,128 +576,448 @@ function beantworte(frage) {
   if (treffer.length) return treffer.slice(0, 8).map(i => `• [${i.projekt}] ${i.text.slice(0, 100)}`).join("\n");
   return "Dazu finde ich nichts. Probier ein Schlagwort wie Projektname oder „heute“.";
 }
-let filterProj = "Alle";
+
+// ---- Logbuch ----
 const logLines = JSON.parse(localStorage.getItem(KEY + "-log") || "[]");
-
-$("ver").textContent = "v" + VERSION;
-
 function log(msg) {
   logLines.push(new Date().toLocaleString("de-DE") + "  " + msg);
   if (logLines.length > 300) logLines.shift();
   localStorage.setItem(KEY + "-log", JSON.stringify(logLines));
-  $("log").textContent = logLines.join("\n");
+  if ($("logDet").open) $("log").textContent = logLines.slice().reverse().join("\n");
 }
+window.addEventListener("error", e => log("Fehler: " + e.message + " (" + (e.lineno || "?") + ")"));
+window.addEventListener("unhandledrejection", e => log("Fehler: " + (e.reason && e.reason.message || e.reason)));
 function persist() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
-function renderProjects() {
-  const sel = $("proj"); const alt = sel.value; sel.innerHTML = "";
-  sel.add(new Option("Automatisch zuordnen", "Automatisch"));
-  state.projekte.forEach(p => sel.add(new Option(p, p)));
-  if ([...sel.options].some(o => o.value === alt)) sel.value = alt;
-  const f = $("filter"); f.innerHTML = "";
-  ["Alle", ...state.projekte].forEach(p => {
+// ---- Haptik: Vibration (Android), Schalter-Trick (iOS 18+ Safari) ----
+const hapt = (() => {
+  let lbl = null;
+  return (muster = 8) => {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    if (navigator.vibrate) { try { navigator.vibrate(muster); return; } catch (e) {} }
+    try {
+      if (!lbl) {
+        const inp = document.createElement("input"); inp.type = "checkbox"; inp.setAttribute("switch", ""); inp.id = "haptik"; inp.hidden = true;
+        lbl = document.createElement("label"); lbl.htmlFor = "haptik"; lbl.hidden = true;
+        lbl.addEventListener("click", e => e.stopPropagation()); inp.addEventListener("click", e => e.stopPropagation());
+        document.body.append(inp, lbl);
+      }
+      lbl.click();
+    } catch (e) {}
+  };
+})();
+const HAPT_OK = [10, 40, 14], HAPT_WARN = [24];
+
+// ---- Meldung mit Rückgängig ----
+let toastTimer = null, toastAktion = null;
+function toast(text, aktion, dauer = 4500) {
+  clearTimeout(toastTimer);
+  const t = $("toast"); t.classList.remove("da"); void t.offsetWidth;
+  $("toastTxt").textContent = text;
+  toastAktion = aktion || null;
+  $("toastBtn").hidden = !aktion;
+  t.style.setProperty("--dauer", dauer + "ms");
+  t.classList.add("da");
+  toastTimer = setTimeout(() => { t.classList.remove("da"); toastAktion = null; }, dauer);
+}
+$("toastBtn").onclick = () => { hapt(); const a = toastAktion; toastAktion = null; $("toast").classList.remove("da"); clearTimeout(toastTimer); if (a) a(); };
+
+// ---- Seiten + Leiste ----
+let seite = "ideen";
+function zeigerSetzen() {
+  const b = document.querySelector("#leiste .tab.an"), z = document.querySelector("#leiste .zeiger");
+  if (b) { z.style.left = b.offsetLeft + "px"; z.style.width = b.offsetWidth + "px"; }
+}
+function zuSeite(s) {
+  if (s !== seite) {
+    const el = $("s-" + s);
+    document.querySelectorAll(".seite").forEach(x => x.classList.remove("an", "neu"));
+    el.classList.add("an", "neu"); el.scrollTop = 0;
+    seite = s;
+  }
+  document.querySelectorAll("#leiste .tab").forEach(b => b.classList.toggle("an", b.dataset.seite === s));
+  zeigerSetzen();
+  if (s === "heute") renderHeute();
+  if (s === "projekte") renderProjekte();
+  if (s === "mehr") $("log").textContent = logLines.slice().reverse().join("\n");
+  if (s === "ideen") render();
+}
+document.querySelectorAll("#leiste .tab").forEach(b => b.onclick = () => { hapt(); zuSeite(b.dataset.seite); });
+$("ver").onclick = () => { hapt(); zuSeite("mehr"); $("logDet").open = true; $("log").textContent = logLines.slice().reverse().join("\n"); };
+window.addEventListener("resize", () => { zeigerSetzen(); segZeiger(); });
+
+// ---- Ideen-Liste ----
+let filterProj = "Alle", filterStatus = "offen", suchText = "";
+const zeitText = iso => {
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (s < 60) return "gerade eben";
+  if (s < 3600) return "vor " + Math.floor(s / 60) + " Min.";
+  if (s < 86400 && new Date().getDate() === d.getDate()) return "heute, " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  if (s < 172800) return "gestern";
+  if (s < 604800) return "vor " + Math.floor(s / 86400) + " Tagen";
+  return d.toLocaleDateString("de-DE", { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+};
+function segZeiger() {
+  const b = document.querySelector("#seg button.an"), z = document.querySelector("#seg .zeiger");
+  if (b && b.offsetWidth) { z.style.left = b.offsetLeft + "px"; z.style.width = b.offsetWidth + "px"; }
+}
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
+  hapt(); filterStatus = b.dataset.s;
+  document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("an", x === b));
+  segZeiger(); render();
+});
+$("suche").oninput = () => { suchText = $("suche").value.trim().toLowerCase(); $("sucheX").hidden = !suchText; render(); };
+$("sucheX").onclick = e => { e.preventDefault(); $("suche").value = ""; suchText = ""; $("sucheX").hidden = true; render(); };
+
+function projektReihenfolge() {
+  const n = {}; state.ideen.forEach(i => { if (!i.erledigt) n[i.projekt] = (n[i.projekt] || 0) + 1; });
+  const alle = state.projekte.slice();
+  return { n, liste: alle.sort((a, b) => (n[b] || 0) - (n[a] || 0) || a.localeCompare(b, "de")) };
+}
+function renderChips() {
+  const { n, liste } = projektReihenfolge();
+  const box = $("chips"); box.innerHTML = "";
+  const offenGesamt = state.ideen.filter(i => !i.erledigt).length;
+  ["Alle", ...liste].forEach(p => {
     const b = document.createElement("button");
-    b.textContent = p; b.className = (p === filterProj ? "on " : "") + (p === "Alle" ? "all" : "");
-    b.onclick = () => { filterProj = p; render(); };
-    f.appendChild(b);
+    const zahl = p === "Alle" ? offenGesamt : (n[p] || 0);
+    b.className = "chip" + (p === filterProj ? " an" : "") + (!zahl && p !== "Alle" ? " leer" : "");
+    b.innerHTML = `<span>${esc(p)}</span>` + (zahl ? `<span class="n">${zahl}</span>` : "");
+    b.onclick = () => { hapt(); filterProj = p; render(); };
+    box.appendChild(b);
   });
+  const an = box.querySelector(".chip.an");
+  if (an && box.scrollWidth > box.clientWidth) an.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
 }
 
 function render() {
-  renderProjects();
+  renderChips();
   renderDetail();
+  segZeiger();
+  const offenGesamt = state.ideen.filter(i => !i.erledigt).length;
+  $("zahl").textContent = offenGesamt ? offenGesamt + " offen" : "";
+  $("badge").textContent = offenGesamt > 99 ? "99+" : offenGesamt; $("badge").classList.toggle("da", offenGesamt > 0);
   const list = $("list"); list.innerHTML = "";
-  const items = state.ideen.filter(i => filterProj === "Alle" || i.projekt === filterProj)
+  const imProjekt = state.ideen.filter(i => filterProj === "Alle" || i.projekt === filterProj);
+  const items = imProjekt
+    .filter(i => filterStatus === "alle" || (filterStatus === "erledigt" ? i.erledigt : !i.erledigt))
+    .filter(i => !suchText || (i.text + " " + i.projekt).toLowerCase().includes(suchText))
     .sort((a, b) => b.zeit.localeCompare(a.zeit));
-  if (!items.length) list.innerHTML = '<div class="meta">Noch keine Ideen.</div>';
-  items.forEach(i => {
-    const d = document.createElement("div"); d.className = "item";
-    const t = document.createElement("div"); t.textContent = i.text;
-    const m = document.createElement("div"); m.className = "meta";
-    m.innerHTML = `<span class="tag">${i.projekt}</span>${new Date(i.zeit).toLocaleString("de-DE")}`;
-    const knoepfe = document.createElement("div"); knoepfe.className = "row"; knoepfe.style.marginTop = "6px";
-    const edit = document.createElement("button");
-    edit.className = "sec"; edit.textContent = "Bearbeiten";
-    edit.onclick = () => bearbeiten(d, i);
-    const del = document.createElement("button");
-    del.className = "sec"; del.textContent = "Löschen";
-    del.onclick = async () => {
-      if (!confirm("Idee löschen?")) return;
-      state.ideen = state.ideen.filter(x => x.id !== i.id); persist(); log("Gelöscht: " + i.text.slice(0, 40)); render();
-      if (i.cloud) { try { await srvFetch("/ideen/" + i.id, { method: "DELETE" }); srvStatus("In der Cloud gelöscht"); } catch (e) { log("Cloud-Löschen: " + e.message); } }
-    };
-    knoepfe.append(chatKnopf(i.projekt, [i], "Chat"), edit, del);
-    d.append(t, m, knoepfe); list.appendChild(d);
+  if (!items.length) { list.appendChild(leerZustand(imProjekt)); return; }
+  items.forEach((i, n) => list.appendChild(ideeKarte(i, n)));
+}
+
+function leerZustand(imProjekt) {
+  const d = document.createElement("div"); d.className = "leerzustand";
+  let titel, text, bild = "birne", btn = null;
+  if (suchText) { titel = "Nichts gefunden"; text = "Kein Treffer für „" + suchText + "“."; bild = "lupe"; btn = knopf("Suche leeren", "x", "", () => $("sucheX").click()); }
+  else if (!state.ideen.length) { titel = "Noch keine Ideen"; text = "Tipp unten auf den großen Knopf und sprich einfach los."; btn = knopf("Erste Idee diktieren", "mic", "haupt", () => blattAuf(null, true)); }
+  else if (filterStatus === "offen" && imProjekt.length) { titel = "Alles erledigt"; text = (filterProj === "Alle" ? "Keine offenen Ideen." : "In „" + filterProj + "“ ist alles erledigt.") + " Stark!"; bild = "haken"; btn = knopf("Neue Idee", "mic", "haupt", () => blattAuf(null, true)); }
+  else if (filterStatus === "erledigt") { titel = "Noch nichts erledigt"; text = "Wisch eine Idee nach rechts, dann landet sie hier."; bild = "haken"; }
+  else { titel = "Hier ist noch nichts"; text = "Für „" + filterProj + "“ gibt es noch keine Idee."; btn = knopf("Idee für dieses Projekt", "mic", "haupt", () => blattAuf(null, true, filterProj)); }
+  d.innerHTML = `<div class="bild">${ic(bild)}</div><b>${esc(titel)}</b><p>${esc(text)}</p>`;
+  if (btn) d.appendChild(btn);
+  return d;
+}
+
+function ideeKarte(i, n) {
+  const d = document.createElement("div");
+  d.className = "idee glas" + (i.erledigt ? " erledigt" : ""); d.style.setProperty("--i", n); d.style.setProperty("--pf", projFarbe(i.projekt));
+  d.dataset.id = i.id;
+  d.innerHTML = `<div class="hinten"><span class="h-l">${ic("haken")}${i.erledigt ? "Wieder offen" : "Erledigt"}</span><span class="h-r">Löschen${ic("muell")}</span></div>
+  <div class="vorn"><div class="zeile"><button class="haken" aria-label="Erledigt umschalten"><span>${ic("haken")}</span></button>
+  <div style="flex:1"><div class="txt"></div><div class="meta"><span class="tag" style="--pf:${projFarbe(i.projekt)}">${esc(i.projekt)}</span><span>${zeitText(i.zeit)}</span>${i.cloud ? `<svg class="i wolke"><use href="#i-wolke"/></svg>` : ""}</div></div></div>
+  <div class="klappe"><div><div class="reihe"></div></div></div></div>`;
+  d.querySelector(".txt").textContent = i.text;
+  d.querySelector(".klappe .reihe").append(
+    knopf("Bearbeiten", "stift", "", () => blattAuf(i)),
+    chatKnopf(i.projekt, [i], "Chat"),
+    knopf("Löschen", "muell", "gefahr", () => loeschen(i, d))
+  );
+  d.querySelector(".haken").onclick = e => { e.stopPropagation(); erledigtUmschalten(i, d); };
+  const vorn = d.querySelector(".vorn");
+  vorn.addEventListener("click", () => {
+    if (vorn._gewischt) { vorn._gewischt = false; return; }
+    hapt(); const war = d.classList.contains("offen");
+    document.querySelectorAll(".idee.offen").forEach(x => x.classList.remove("offen"));
+    if (!war) d.classList.add("offen");
+  });
+  wischbar(d, vorn, i);
+  return d;
+}
+
+// Wischen: rechts = erledigt, links = löschen
+function wischbar(el, vorn, i) {
+  let x0 = 0, y0 = 0, dx = 0, modus = null, pid = null, scharf = false;
+  vorn.addEventListener("pointerdown", e => {
+    if (e.button || e.target.closest("button")) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; modus = null; pid = e.pointerId; scharf = false;
+  });
+  vorn.addEventListener("pointermove", e => {
+    if (e.pointerId !== pid) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!modus) {
+      if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) { modus = "h"; vorn.style.transition = "none"; try { vorn.setPointerCapture(pid); } catch (er) {} }
+      else if (Math.abs(my) > 10) { pid = null; return; }
+      else return;
+    }
+    dx = mx;
+    const daempf = Math.sign(dx) * Math.pow(Math.abs(dx), .92);
+    vorn.style.transform = `translateX(${daempf}px)`;
+    el.classList.toggle("rechts", dx > 0); el.classList.toggle("links", dx < 0);
+    const jetzt = Math.abs(dx) > Math.min(130, el.offsetWidth * .32);
+    if (jetzt !== scharf) { scharf = jetzt; el.classList.toggle("scharf", jetzt); if (jetzt) hapt(12); }
+  });
+  const ende = e => {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    if (modus !== "h") return;
+    vorn._gewischt = true; setTimeout(() => { vorn._gewischt = false; }, 350);
+    vorn.style.transition = "";
+    if (scharf && e.type === "pointerup") {
+      const breite = el.offsetWidth + 40;
+      vorn.style.transform = `translateX(${dx > 0 ? breite : -breite}px)`;
+      setTimeout(() => dx > 0 ? erledigtUmschalten(i, el, true) : loeschen(i, el, true), 220);
+    } else {
+      vorn.style.transform = "";
+      setTimeout(() => el.classList.remove("rechts", "links", "scharf"), 300);
+    }
+  };
+  vorn.addEventListener("pointerup", ende);
+  vorn.addEventListener("pointercancel", ende);
+}
+
+function zuklappen(el) {
+  return new Promise(res => {
+    el.style.height = el.offsetHeight + "px"; void el.offsetHeight;
+    el.classList.add("weg"); el.style.height = "0px"; el.style.overflow = "hidden";
+    setTimeout(res, 330);
   });
 }
 
-// ---- Idee bearbeiten: Text und Projekt ändern ----
-function bearbeiten(box, i) {
-  box.innerHTML = "";
-  const ta = document.createElement("textarea"); ta.value = i.text;
-  const sel = document.createElement("select"); sel.style.marginTop = "8px";
-  state.projekte.forEach(p => sel.add(new Option(p, p)));
-  sel.add(new Option("+ Neues Projekt …", "__neu"));
-  sel.value = i.projekt;
-  const neu = document.createElement("input"); neu.placeholder = "Name des neuen Projekts"; neu.style.marginTop = "8px"; neu.style.display = "none";
-  sel.onchange = () => { neu.style.display = sel.value === "__neu" ? "" : "none"; };
-  const row = document.createElement("div"); row.className = "row"; row.style.marginTop = "8px";
-  const ok = document.createElement("button"); ok.textContent = "Übernehmen";
-  const ab = document.createElement("button"); ab.className = "sec"; ab.textContent = "Abbrechen";
-  ab.onclick = () => render();
-  ok.onclick = async () => {
-    const text = ta.value.trim(); if (!text) return;
-    const projekt = sel.value === "__neu" ? neu.value.trim() : sel.value; if (!projekt) return;
-    i.text = text; i.projekt = projekt;
-    if (!state.projekte.includes(projekt)) state.projekte.push(projekt);
-    persist(); log("Bearbeitet: " + projekt + ": " + text.slice(0, 40)); render();
-    if (i.cloud) {
-      try { await srvFetch("/ideen/" + i.id, { method: "PUT", body: JSON.stringify({ text, projekt }) }); srvStatus("In der Cloud geändert"); }
-      catch (e) { log("Cloud-Ändern: " + e.message); srvStatus("Cloud-Ändern fehlgeschlagen: " + e.message); }
-    }
-  };
-  row.append(ok, ab);
-  box.append(ta, sel, neu, row);
-  ta.focus();
+async function erledigtUmschalten(i, el, gewischt) {
+  i.erledigt = !i.erledigt; persist();
+  hapt(i.erledigt ? HAPT_OK : 10);
+  log((i.erledigt ? "Erledigt: " : "Wieder offen: ") + i.text.slice(0, 40));
+  const verschwindet = filterStatus !== "alle";
+  if (el) {
+    if (!gewischt) el.classList.toggle("erledigt", i.erledigt);
+    if (verschwindet) { await new Promise(r => setTimeout(r, gewischt ? 0 : 380)); await zuklappen(el); }
+  }
+  render();
+  toast(i.erledigt ? "Erledigt ✓" : "Wieder offen", () => erledigtUmschalten(i, null));
+  if (i.cloud) {
+    try { await srvFetch("/ideen/" + i.id, { method: "PUT", body: JSON.stringify({ erledigt: !!i.erledigt }) }); }
+    catch (e) { log("Cloud-Erledigt: " + e.message); statusSetzen("fehler", "Fehler"); }
+  }
 }
 
-function save() {
-  let text = $("text").value.trim();
-  if (!text) { $("hint").textContent = "Nichts zum Speichern."; return; }
-  let projekt = $("newproj").value.trim();
+// Löschen mit Rückgängig: die Cloud löscht erst nach Ablauf der Meldung
+const ausstehend = new Map();
+async function loeschen(i, el, gewischt) {
+  hapt(HAPT_WARN);
+  state.ideen = state.ideen.filter(x => x.id !== i.id); persist();
+  log("Gelöscht: " + i.text.slice(0, 40));
+  if (el) await zuklappen(el);
+  render();
+  const timer = setTimeout(() => cloudLoeschen(i.id), 5200);
+  ausstehend.set(i.id, { idee: i, timer });
+  toast("Idee gelöscht", () => {
+    const a = ausstehend.get(i.id); if (!a) return;
+    clearTimeout(a.timer); ausstehend.delete(i.id);
+    state.ideen.push(i); persist(); render(); log("Wiederhergestellt: " + i.text.slice(0, 40)); hapt(HAPT_OK);
+  }, 5000);
+}
+async function cloudLoeschen(id, keepalive) {
+  const a = ausstehend.get(id); if (!a) return;
+  ausstehend.delete(id); clearTimeout(a.timer);
+  if (!a.idee.cloud) return;
+  try { await srvFetch("/ideen/" + id, { method: "DELETE", keepalive: !!keepalive }); log("In der Cloud gelöscht"); }
+  catch (e) { log("Cloud-Löschen: " + e.message); }
+}
+function ausstehendeAbschicken() { [...ausstehend.keys()].forEach(id => cloudLoeschen(id, true)); }
+window.addEventListener("pagehide", ausstehendeAbschicken);
+
+// ---- Projekt-Detail oben in der Liste ----
+function renderDetail() {
+  const box = $("projdetail"); box.innerHTML = "";
+  if (filterProj === "Alle") return;
+  const p = filterProj, info = projInfo(p);
+  const d = document.createElement("div"); d.className = "pdet glas"; d.style.setProperty("--pf", projFarbe(p));
+  d.innerHTML = `<div class="titel"><span class="punkt"></span>${esc(p)}</div>
+    <div class="hinweis" style="margin:0">${ic("ordner").replace('class="i"', 'class="i" style="width:13px;height:13px;vertical-align:-2px"')} ${info.ordner ? "<code>" + esc(info.ordner) + "/</code>" : "noch kein Ordner"}</div>
+    <div class="starter">${esc(info.starter)}</div>`;
+  const row = document.createElement("div"); row.className = "reihe";
+  row.append(
+    chatKnopf(p, offeneVon(p), "Chat mit allen Notizen"),
+    knopf("Startsatz kopieren", "kopie", "", async b => { await kopieren(info.starter); b.querySelector("span").textContent = "Kopiert ✓"; log("Startsatz kopiert: " + p); })
+  );
+  const linkIn = document.createElement("input"); linkIn.className = "feld"; linkIn.placeholder = "Chat-Link (claude.ai/…)"; linkIn.value = links()[p] || ""; linkIn.style.marginTop = "10px";
+  const row2 = document.createElement("div"); row2.className = "reihe"; row2.style.marginTop = "8px";
+  const save = knopf("Link speichern", "link", "", b => { const l = links(); l[p] = linkIn.value.trim(); localStorage.setItem(KEY + "-links", JSON.stringify(l)); b.querySelector("span").textContent = "Gespeichert ✓"; log("Chat-Link für " + p); });
+  const open = knopf("Chat öffnen", "chat", "", () => { const url = links()[p]; if (url) window.open(url, "_blank"); else toast("Erst Chat-Link eintragen"); });
+  row2.append(save, open);
+  d.append(row, linkIn, row2);
+  box.appendChild(d);
+}
+async function kopieren(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  hapt(HAPT_OK);
+}
+
+// ---- Projekte-Seite ----
+function renderProjekte() {
+  const { n, liste } = projektReihenfolge();
+  $("pzahl").textContent = liste.length + " Projekte";
+  const box = $("praster"); box.innerHTML = "";
+  liste.forEach((p, k) => {
+    const b = document.createElement("button"); b.className = "ptile glas"; b.style.setProperty("--i", k); b.style.setProperty("--pf", projFarbe(p));
+    const info = projInfo(p), zahl = n[p] || 0;
+    b.innerHTML = `<div class="name">${esc(p)}</div><div><div class="wert">${zahl}<small>offen</small></div><div class="ordner">${ic("ordner")}${info.ordner ? esc(info.ordner) : "kein Ordner"}</div></div>`;
+    b.onclick = () => { hapt(); filterProj = p; filterStatus = "offen"; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("an", x.dataset.s === "offen")); zuSeite("ideen"); };
+    box.appendChild(b);
+  });
+}
+
+// ---- Heute-Seite ----
+function renderHeute() {
+  const text = empfehlung();
+  const box = $("empfKnoepfe"); box.innerHTML = "";
+  if (!letzteEmpf) { $("empfTitel").textContent = "Alles erledigt"; $("empfText").textContent = text; box.append(knopf("Neue Idee diktieren", "mic", "haupt", () => blattAuf(null, true))); }
+  else {
+    const p = letzteEmpf;
+    $("empfTitel").textContent = p;
+    $("empfText").textContent = empfAnzahl + " offene Idee" + (empfAnzahl > 1 ? "n" : "") + ". Älteste: „" + empfAeltest.text.slice(0, 120) + "“";
+    box.append(
+      chatKnopf(p, offeneVon(p)),
+      knopf("Startsatz kopieren", "kopie", "", async b => { await kopieren(projInfo(p).starter); b.querySelector("span").textContent = "Kopiert ✓"; log("Startsatz kopiert: " + p); }),
+      knopf("Chat öffnen", "link", "", () => { const url = links()[p]; if (url) window.open(url, "_blank"); else toast("Kein Chat-Link für " + p + " (unter Projekte eintragen)"); }),
+      knopf("Ideen ansehen", "pfeil", "", () => { filterProj = p; zuSeite("ideen"); })
+    );
+  }
+  log("Empfehlung abgefragt");
+}
+function fragen() { const f = $("frage").value.trim(); if (!f) return; hapt(); $("antwort").textContent = beantworte(f); log("Frage: " + f); }
+$("ask").onclick = fragen;
+$("frage").addEventListener("keydown", e => { if (e.key === "Enter") fragen(); });
+
+// ---- Offene Punkte (vom Mac-Skript in die Cloud gelegt) ----
+let OFFEN = {};
+async function ladeOffen() {
+  if (!SRV.url || !SRV.token) return;
+  try { const d = await srvFetch("/offen"); OFFEN = d.projekte || {}; renderOffen(d.stand); }
+  catch (e) { log("Offene Punkte: " + e.message); }
+}
+function renderOffen(stand) {
+  const names = Object.keys(OFFEN);
+  $("offenCard").hidden = !names.length;
+  $("offenStand").textContent = stand ? "Stand " + new Date(stand).toLocaleString("de-DE") : "";
+  const box = $("offen"); box.innerHTML = "";
+  names.forEach(p => {
+    const det = document.createElement("details"); det.className = "offen-grp";
+    det.innerHTML = `<summary><span>${esc(p)} <span style="color:var(--dim);font-weight:500">(${OFFEN[p].length})</span></span>${ic("pfeil")}</summary>`;
+    const ul = document.createElement("ul");
+    OFFEN[p].forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    det.appendChild(ul); box.appendChild(det);
+  });
+}
+
+// ---- Blatt: Erfassen / Bearbeiten ----
+let bearbeite = null, wahlProj = "Automatisch";
+function renderPwahl() {
+  const box = $("pwahl"); box.innerHTML = "";
+  const { liste } = projektReihenfolge();
+  const opts = (bearbeite ? [] : ["Automatisch"]).concat(liste, ["__neu"]);
+  opts.forEach(p => {
+    const b = document.createElement("button");
+    b.className = "chip" + (p === "Automatisch" ? " auto" : "") + (p === wahlProj ? " an" : "");
+    b.innerHTML = p === "Automatisch" ? ic("sonne").replace('class="i"', 'class="i" style="width:16px;height:16px"') + "<span>Automatisch</span>" : p === "__neu" ? ic("plus").replace('class="i"', 'class="i" style="width:16px;height:16px"') + "<span>Neu</span>" : `<span>${esc(p)}</span>`;
+    b.onclick = () => { hapt(); wahlProj = p; $("newproj").hidden = p !== "__neu"; if (p === "__neu") $("newproj").focus(); renderPwahl(); };
+    box.appendChild(b);
+  });
+  const an = box.querySelector(".chip.an"); if (an) an.scrollIntoView({ block: "nearest", inline: "center" });
+}
+function blattAuf(idee, diktat, projekt) {
+  bearbeite = idee || null;
+  $("blattTitel").textContent = idee ? "Idee bearbeiten" : "Neue Idee";
+  $("saveTxt").textContent = idee ? "Übernehmen" : "Speichern";
+  $("text").value = idee ? idee.text : ($("text").value || "");
+  wahlProj = idee ? idee.projekt : (projekt || (filterProj !== "Alle" ? filterProj : "Automatisch"));
+  $("newproj").value = ""; $("newproj").hidden = true;
+  $("hint").textContent = SR ? "Antippen und sprechen" : "Diktat geht hier nicht (Safari nutzen). Tippen geht.";
+  $("toast").classList.remove("da");
+  const b = $("blatt"); b.hidden = false; b.classList.remove("zu"); b.querySelector(".inhalt").style.transform = "";
+  renderPwahl();
+  if (diktat && SR) diktatStart();
+  else setTimeout(() => $("text").focus(), 350);
+}
+function blattZu() {
+  const b = $("blatt"); if (b.hidden || b.classList.contains("zu")) return;
+  if (recording) recog.stop();
+  b.classList.add("zu");
+  setTimeout(() => { b.hidden = true; b.classList.remove("zu"); }, 240);
+  bearbeite = null;
+}
+$("blattX").onclick = () => { hapt(); blattZu(); };
+$("blatt").addEventListener("click", e => { if (e.target === $("blatt")) blattZu(); });
+// Blatt nach unten ziehen zum Schließen
+(() => {
+  let y0 = null; const inh = $("blatt").querySelector(".inhalt");
+  $("griff").addEventListener("pointerdown", e => { y0 = e.clientY; inh.style.transition = "none"; $("griff").setPointerCapture(e.pointerId); });
+  $("griff").addEventListener("pointermove", e => { if (y0 === null) return; const d = Math.max(0, e.clientY - y0); inh.style.transform = `translateY(${d}px)`; });
+  const ende = e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; inh.style.transition = ""; if (d > 90) { hapt(); blattZu(); } else inh.style.transform = ""; };
+  $("griff").addEventListener("pointerup", ende); $("griff").addEventListener("pointercancel", ende);
+})();
+
+async function speichern() {
+  if (recording) recog.stop();
+  const text = $("text").value.trim();
+  if (!text) { hapt(HAPT_WARN); $("hint").textContent = "Erst etwas sagen oder tippen."; $("text").focus(); return; }
+  let projekt = wahlProj === "__neu" ? $("newproj").value.trim() : wahlProj;
+  if (!projekt) { hapt(HAPT_WARN); $("hint").textContent = "Namen für das neue Projekt eingeben."; $("newproj").focus(); return; }
+  if (bearbeite) {
+    const i = bearbeite;
+    i.text = text; i.projekt = projekt;
+    if (!state.projekte.includes(projekt)) state.projekte.push(projekt);
+    persist(); log("Bearbeitet: " + projekt + ": " + text.slice(0, 40));
+    $("text").value = ""; blattZu(); render(); hapt(HAPT_OK); toast("Geändert ✓");
+    if (i.cloud) {
+      try { await srvFetch("/ideen/" + i.id, { method: "PUT", body: JSON.stringify({ text, projekt }) }); }
+      catch (e) { log("Cloud-Ändern: " + e.message); toast("Cloud-Ändern fehlgeschlagen"); }
+    }
+    return;
+  }
   let auto = false;
-  if (!projekt && $("proj").value === "Automatisch") { projekt = klassifiziere(text).projekt; auto = true; }
-  if (!projekt) projekt = $("proj").value || "Allgemein";
+  if (projekt === "Automatisch") { projekt = klassifiziere(text).projekt; auto = true; }
   if (!state.projekte.includes(projekt)) state.projekte.push(projekt);
   const idee = { id: Date.now().toString(36), text, projekt, zeit: new Date().toISOString() };
   state.ideen.push(idee);
   persist(); log((auto ? "Auto-Zuordnung " : "Gespeichert in ") + projekt + ": " + text.slice(0, 40));
+  $("text").value = ""; blattZu();
+  if (filterStatus === "erledigt") { filterStatus = "offen"; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("an", x.dataset.s === "offen")); }
+  if (filterProj !== "Alle" && filterProj !== projekt) filterProj = "Alle";
+  if (seite !== "ideen") zuSeite("ideen"); else render();
+  hapt(HAPT_OK); toast("Gespeichert in " + projekt);
   // Cloud: Server ordnet zu und vergibt die ID; lokalen Eintrag angleichen
-  cloudSpeichern(text, auto ? null : projekt).then(c => {
-    if (!c) return;
+  const c = await cloudSpeichern(text, auto ? null : projekt);
+  if (c) {
     idee.id = c.id; idee.projekt = c.projekt; idee.zeit = c.zeit; idee.cloud = true;
     if (!state.projekte.includes(c.projekt)) state.projekte.push(c.projekt);
-    persist(); render(); srvStatus("In der Cloud gespeichert: " + c.projekt);
-  });
-  $("text").value = ""; $("newproj").value = ""; $("hint").textContent = "Gespeichert ✓";
-  render();
+    persist(); render(); statusSetzen("ok", "Cloud");
+    if (c.projekt !== projekt) toast("Cloud ordnet zu: " + c.projekt);
+  }
 }
+$("save").onclick = speichern;
 
-// ---- Diktieren über Button (Web Speech API) ----
+// ---- Diktieren (Web Speech API) ----
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recog = null, recording = false, baseText = "";
-if (!SR) {
-  $("rec").disabled = true;
-  $("hint").textContent = "Diktieren wird von diesem Browser nicht unterstützt. Bitte in Safari öffnen.";
-  log("Diktieren nicht verfügbar");
-}
-$("rec").onclick = () => {
-  if (!SR) return;
-  if (recording) { recog.stop(); return; }
+if (!SR) { $("mic").disabled = true; log("Diktieren nicht verfügbar"); }
+function diktatStart() {
+  if (!SR || recording) return;
   recog = new SR();
-  recog.lang = "de-DE";
-  recog.continuous = true;
-  recog.interimResults = true;
+  recog.lang = "de-DE"; recog.continuous = true; recog.interimResults = true;
   baseText = $("text").value ? $("text").value.trimEnd() + " " : "";
   recog.onresult = e => {
     // Diktat-Stücke mit Leerzeichen verbinden (sonst kleben Wörter zusammen)
@@ -412,28 +1027,39 @@ $("rec").onclick = () => {
   };
   recog.onerror = e => { $("hint").textContent = "Diktat-Fehler: " + e.error; log("Diktat-Fehler: " + e.error); };
   recog.onend = () => {
-    recording = false; $("rec").textContent = "🎤 Diktieren"; $("rec").classList.remove("rec");
-    $("hint").textContent = "Diktat beendet. Prüfen und speichern.";
+    recording = false; diktatOptik(false);
+    if (!$("blatt").hidden) $("hint").textContent = $("text").value.trim() ? "Prüfen und speichern." : "Antippen und sprechen";
     log("Diktat beendet");
   };
-  recog.start(); recording = true;
-  $("rec").textContent = "⏹ Stopp"; $("rec").classList.add("rec");
-  $("hint").textContent = "Sprich jetzt …";
+  try { recog.start(); } catch (e) { log("Diktat-Start: " + e.message); return; }
+  recording = true; diktatOptik(true); hapt(14);
+  $("hint").textContent = "Ich höre zu … Nochmal tippen = Stopp";
   log("Diktat gestartet");
+}
+function diktatOptik(an) {
+  $("blatt").classList.toggle("hoert", an); $("fab").classList.toggle("hoert", an);
+  $("mic").innerHTML = ic(an ? "stopp" : "mic"); $("fab").innerHTML = ic(an ? "stopp" : "mic");
+}
+$("mic").onclick = () => { hapt(); if (recording) recog.stop(); else diktatStart(); };
+$("fab").onclick = () => {
+  hapt(14);
+  if (recording) { recog.stop(); return; }
+  if ($("blatt").hidden) blattAuf(null, true); else diktatStart();
 };
-
-$("save").onclick = save;
 
 // ---- Cloud (Worker) ----
 const SRV = JSON.parse(localStorage.getItem(KEY + "-srv") || '{"url":"https://ideen-zentrale.mawo555.workers.dev","token":""}');
 $("srvurl").value = SRV.url; $("srvtoken").value = SRV.token;
 function srvStatus(t) { $("srvstatus").textContent = t; }
+function statusSetzen(art, text) { const s = $("status"); s.className = "status " + (art || ""); $("statusTxt").textContent = text; }
 $("srvsave").onclick = () => {
   SRV.url = $("srvurl").value.trim().replace(/\/$/, ""); SRV.token = $("srvtoken").value.trim();
   localStorage.setItem(KEY + "-srv", JSON.stringify(SRV));
-  srvStatus("Gespeichert. Jetzt „Synchronisieren“ drücken."); log("Cloud-Einstellungen gespeichert");
+  srvStatus("Gespeichert. Gleiche jetzt ab …"); log("Cloud-Einstellungen gespeichert"); hapt(HAPT_OK);
+  synchronisieren();
 };
 async function srvFetch(path, opt = {}) {
+  if (!SRV.url || !SRV.token) throw new Error("nicht verbunden");
   const r = await fetch(SRV.url + path, { ...opt, headers: { authorization: "Bearer " + SRV.token, "content-type": "application/json", ...(opt.headers || {}) } });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
@@ -441,43 +1067,28 @@ async function srvFetch(path, opt = {}) {
 async function cloudSpeichern(text, projekt) {
   if (!SRV.url || !SRV.token) return null;
   try { const i = await srvFetch("/ideen", { method: "POST", body: JSON.stringify(projekt ? { text, projekt } : { text }) }); log("Cloud: " + i.projekt); return i; }
-  catch (e) { log("Cloud-Fehler: " + e.message); return null; }
+  catch (e) { log("Cloud-Fehler: " + e.message); statusSetzen("fehler", "Offline"); return null; }
 }
-// ---- Offene Punkte aus den Projekten (vom Mac-Skript in die Cloud gelegt) ----
-let OFFEN = {};
-async function ladeOffen() {
-  if (!SRV.url || !SRV.token) return;
-  try {
-    const d = await srvFetch("/offen");
-    OFFEN = d.projekte || {};
-    renderOffen(d.stand);
-  } catch (e) { log("Offene Punkte: " + e.message); }
-}
-function renderOffen(stand) {
-  const names = Object.keys(OFFEN);
-  $("offenCard").style.display = names.length ? "" : "none";
-  $("offenStand").textContent = stand ? "Stand " + new Date(stand).toLocaleString("de-DE") : "";
-  const box = $("offen"); box.innerHTML = "";
-  names.forEach(p => {
-    const det = document.createElement("details"); det.style.marginBottom = "6px";
-    const sum = document.createElement("summary");
-    sum.textContent = p + " (" + OFFEN[p].length + ")"; sum.style.fontWeight = "600"; sum.style.cursor = "pointer";
-    const ul = document.createElement("ul"); ul.style.margin = "6px 0 0 18px"; ul.style.fontSize = "14px";
-    OFFEN[p].forEach(t => { const li = document.createElement("li"); li.textContent = t; li.style.marginBottom = "4px"; ul.appendChild(li); });
-    det.append(sum, ul); box.appendChild(det);
-  });
-}
-$("sync").onclick = async () => {
+let syncLaeuft = false;
+async function synchronisieren(still) {
+  if (!SRV.url || !SRV.token) { statusSetzen("", "Lokal"); if (!still) { srvStatus("Erst Worker-URL und Token eintragen."); zuSeite("mehr"); } return; }
+  if (syncLaeuft) return; syncLaeuft = true;
+  statusSetzen("warte", "Sync …");
   try {
     const d = await srvFetch("/ideen");
     const cloudIds = new Set(d.ideen.map(i => i.id));
+    // Gerade gelöschte (Rückgängig läuft noch) nicht zurückholen
+    d.ideen = d.ideen.filter(c => !ausstehend.has(c.id));
     // 0. Ältere Einträge mit Server-ID (8 Hex-Zeichen) gelten als Cloud-Ideen
     state.ideen.forEach(i => { if (/^[0-9a-f]{8}$/.test(i.id)) i.cloud = true; });
     // 1. Nur lokal gespeicherte Ideen hochladen (z. B. vor dem Verbinden erfasst)
     let hoch = 0;
     for (const i of state.ideen.filter(x => !x.cloud && !cloudIds.has(x.id))) {
       const c = await cloudSpeichern(i.text, i.projekt);
-      if (c) { i.id = c.id; i.cloud = true; d.ideen.push({ ...c, projekt: i.projekt }); cloudIds.add(c.id); hoch++; }
+      if (c) {
+        i.id = c.id; i.cloud = true; d.ideen.push({ ...c, projekt: i.projekt }); cloudIds.add(c.id); hoch++;
+        if (i.erledigt) { try { await srvFetch("/ideen/" + c.id, { method: "PUT", body: JSON.stringify({ erledigt: true }) }); } catch (e) {} d.ideen[d.ideen.length - 1].erledigt = true; }
+      }
     }
     // 2. Woanders gelöschte Ideen entfernen
     const vorher = state.ideen.length;
@@ -488,77 +1099,70 @@ $("sync").onclick = async () => {
       const l = state.ideen.find(i => i.id === c.id);
       if (l) Object.assign(l, c, { cloud: true }); else state.ideen.push({ ...c, cloud: true });
     });
-    d.projekte.forEach(p => { if (!state.projekte.includes(p)) state.projekte.push(p); });
+    (d.projekte || []).forEach(p => { if (!state.projekte.includes(p)) state.projekte.push(p); });
     localStorage.setItem(KEY + "-meta", JSON.stringify(d.meta || {}));
     const neuP = metaAnwenden(d.meta);
     persist(); render();
-    srvStatus("Synchronisiert: " + state.ideen.length + " Ideen" + (neuP ? ", " + neuP + " neue Projekte" : "") + (hoch ? ", " + hoch + " hochgeladen" : "") + (weg ? ", " + weg + " entfernt" : ""));
+    if (seite === "projekte") renderProjekte();
+    if (seite === "heute") renderHeute();
+    const t = "Synchronisiert: " + state.ideen.length + " Ideen" + (neuP ? ", " + neuP + " neue Projekte" : "") + (hoch ? ", " + hoch + " hochgeladen" : "") + (weg ? ", " + weg + " entfernt" : "");
+    srvStatus(t); statusSetzen("ok", "Cloud");
+    if (!still) { toast(t); hapt(HAPT_OK); }
     log("Sync ok (hoch " + hoch + ", weg " + weg + ")");
     ladeOffen();
-  } catch (e) { srvStatus("Sync fehlgeschlagen: " + e.message); log("Sync-Fehler: " + e.message); }
-};
-$("ask").onclick = () => { $("antwort").textContent = beantworte($("frage").value); log("Frage: " + $("frage").value); };
-// ---- Projekt-Aktionen: Startsatz kopieren, Chat öffnen ----
-let letzteEmpf = null;
-function aktionen(p) {
-  if (!p) return;
-  const box = $("antwort");
-  const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.marginTop = "8px";
-  const kopie = document.createElement("button"); kopie.className = "sec"; kopie.textContent = "Startsatz kopieren";
-  kopie.onclick = async () => { await navigator.clipboard.writeText(projInfo(p).starter); kopie.textContent = "Kopiert ✓ – in den Chat einfügen"; log("Startsatz kopiert: " + p); };
-  const open = document.createElement("button"); open.textContent = "Chat öffnen";
-  open.onclick = () => { const url = links()[p]; if (url) window.open(url, "_blank"); else { $("hint").textContent = "Noch kein Chat-Link für " + p + " hinterlegt (unten im Projekt)."; } };
-  wrap.append(chatKnopf(p, state.ideen.filter(i => i.projekt === p && !i.erledigt)), kopie, open); box.appendChild(wrap);
+  } catch (e) {
+    srvStatus("Sync fehlgeschlagen: " + e.message); log("Sync-Fehler: " + e.message);
+    statusSetzen("fehler", navigator.onLine ? "Fehler" : "Offline");
+    if (!still) toast("Sync fehlgeschlagen: " + e.message);
+  } finally { syncLaeuft = false; }
 }
-$("heute").onclick = () => {
-  $("antwort").textContent = empfehlung(); aktionen(letzteEmpf); log("Empfehlung abgefragt");
-};
+$("sync").onclick = () => { hapt(); synchronisieren(); };
+$("status").onclick = () => { hapt(); synchronisieren(); };
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") ausstehendeAbschicken();
+  else synchronisieren(true);
+});
+window.addEventListener("online", () => synchronisieren(true));
 
-function renderDetail() {
-  const box = $("projdetail"); box.innerHTML = "";
-  if (filterProj === "Alle") return;
-  const p = filterProj, info = projInfo(p);
-  const d = document.createElement("div"); d.className = "pdet";
-  d.innerHTML = `<div><b>${p}</b></div><div class="meta">Ordner: ${info.ordner ? "<code>" + info.ordner + "/</code>" : "–"}</div>
-    <div style="margin-top:8px"><code>${info.starter}</code></div>`;
-  const row = document.createElement("div"); row.className = "row";
-  const kopie = document.createElement("button"); kopie.className = "sec"; kopie.textContent = "Startsatz kopieren";
-  kopie.onclick = async () => { await navigator.clipboard.writeText(info.starter); kopie.textContent = "Kopiert ✓"; };
-  row.append(chatKnopf(p, state.ideen.filter(i => i.projekt === p && !i.erledigt), "Chat starten mit allen Notizen"), kopie);
-  const linkIn = document.createElement("input"); linkIn.placeholder = "Chat-Link (claude.ai/…)"; linkIn.value = links()[p] || ""; linkIn.style.marginTop = "8px";
-  const save = document.createElement("button"); save.className = "sec"; save.textContent = "Link speichern"; save.style.marginTop = "8px";
-  save.onclick = () => { const l = links(); l[p] = linkIn.value.trim(); localStorage.setItem(KEY + "-links", JSON.stringify(l)); save.textContent = "Gespeichert ✓"; log("Chat-Link für " + p); };
-  const open = document.createElement("button"); open.textContent = "Chat öffnen"; open.style.marginTop = "8px";
-  open.onclick = () => { const url = links()[p]; if (url) window.open(url, "_blank"); else save.textContent = "Erst Link eintragen"; };
-  save.style.marginTop = open.style.marginTop = "0";
-  const row2 = document.createElement("div"); row2.className = "row"; row2.append(save, open);
-  d.append(row, linkIn, row2);
-  box.appendChild(d);
-}
-
+// ---- Export / Import / Logbuch ----
 $("exp").onclick = () => {
+  hapt();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "ideen-zentrale-" + new Date().toISOString().slice(0, 10) + ".json";
   a.click(); log("Export erstellt");
 };
-$("imp").onclick = () => $("impfile").click();
+$("imp").onclick = () => { hapt(); $("impfile").click(); };
 $("impfile").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const data = JSON.parse(await f.text());
     if (!Array.isArray(data.ideen) || !Array.isArray(data.projekte)) throw new Error("Format");
-    state = data; persist(); log("Import: " + data.ideen.length + " Ideen"); render();
-  } catch (err) { alert("Import fehlgeschlagen: " + err.message); log("Import-Fehler: " + err.message); }
+    state = data; persist(); log("Import: " + data.ideen.length + " Ideen"); render(); toast("Importiert: " + data.ideen.length + " Ideen");
+  } catch (err) { toast("Import fehlgeschlagen: " + err.message); log("Import-Fehler: " + err.message); }
 };
+$("logDet").addEventListener("toggle", () => { if ($("logDet").open) $("log").textContent = logLines.slice().reverse().join("\n"); });
+$("logKopie").onclick = async () => { await kopieren(logLines.join("\n")); toast("Logbuch kopiert"); };
 
+// ---- Tastatur (Mac) ----
+document.addEventListener("keydown", e => {
+  const offen = !$("blatt").hidden;
+  if (e.key === "Escape" && offen) { blattZu(); return; }
+  if (offen && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); speichern(); return; }
+  if (offen || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "n" || e.key === "N") { e.preventDefault(); blattAuf(null, false); }
+  if (e.key === "/") { e.preventDefault(); zuSeite("ideen"); $("suche").focus(); }
+});
+
+// ---- Start ----
+$("ver").textContent = "v" + VERSION;
+$("fuss").textContent = "Ideen-Zentrale v" + VERSION + " · " + (IST_MAC ? "Mac" : "Mobil");
 log("App gestartet v" + VERSION);
-ladeOffen();
-$("log").textContent = logLines.join("\n");
 render();
-
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+requestAnimationFrame(() => { zeigerSetzen(); segZeiger(); });
+if (SRV.url && SRV.token) synchronisieren(true); else statusSetzen("", "Lokal");
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => log("SW: " + e.message));
 </script>
 </body>
 </html>
