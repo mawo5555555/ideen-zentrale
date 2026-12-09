@@ -269,6 +269,9 @@ pre#log{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:
   *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
   #himmel i{animation:none}
 }
+
+/* v2.0.1: Tippflächen >= 44 px */
+.chip,.segment button,.status{min-height:44px}.version{position:relative}.version::after{content:"";position:absolute;inset:-12px -6px}
 </style>
 </head>
 <body>
@@ -442,7 +445,7 @@ pre#log{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:
 <div id="toast" role="status"><span class="t" id="toastTxt"></span><button id="toastBtn" hidden>Rückgängig</button><span class="lauf"></span></div>
 
 <script>
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 const KEY = "ideen-zentrale-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

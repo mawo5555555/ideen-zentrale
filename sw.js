@@ -1,5 +1,5 @@
 // Ideen-Zentrale Service-Worker: App-Dateien offline, Seite zuerst aus dem Netz (Updates kommen sofort an)
-const CACHE = "ideen-zentrale-2.0.0";
+const CACHE = "ideen-zentrale-2.0.1";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
